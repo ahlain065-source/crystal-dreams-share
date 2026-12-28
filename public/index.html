@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f3ff"><title>原创歌曲 & NFC 分享链接生成器</title>
+<style>
+:root{--bg:#f5f4fb;--ink:#29283a;--muted:#77768b;--purple:#8175d8;--dark:#6659c4;--line:#e9e7f2;--shadow:0 16px 45px #41377817}
+*{box-sizing:border-box}body{margin:0;padding:30px 16px 46px;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(circle at 10% 0%,#eeeaff,transparent 34%),radial-gradient(circle at 95% 18%,#e6f7f0,transparent 30%),var(--bg)}
+.wrap{width:min(850px,100%);margin:auto}header{text-align:center;margin:5px 0 26px}.eyebrow{color:var(--dark);font-size:12px;letter-spacing:2px;font-weight:700}h1{font-size:clamp(25px,5vw,36px);margin:10px 0}.sub{color:var(--muted);font-size:14px;line-height:1.7}
+.panel,.intro{background:#ffffffed;border:1px solid #fff;border-radius:21px;padding:clamp(19px,4vw,30px);box-shadow:var(--shadow)}.section-title{font-size:18px;margin:0 0 20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{margin-bottom:16px}label{display:block;font-size:13px;font-weight:700;margin-bottom:8px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfbff;color:var(--ink);font:inherit;font-size:14px;outline:none}input:focus,select:focus,textarea:focus{border-color:#aaa1ef;box-shadow:0 0 0 3px #eeeaff}textarea{min-height:150px;resize:vertical;line-height:1.85}
+.hint,.notice{color:var(--muted);font-size:12px;line-height:1.7;margin-top:7px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--purple);color:white}.secondary{background:#efedff;color:var(--dark)}.status{display:none;margin-top:13px;font-size:13px;color:var(--dark);line-height:1.6}.status.show{display:block}.progress{height:7px;background:#eceaf5;border-radius:10px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;width:0;background:var(--purple);transition:width .2s}
+.preview{display:none;margin-top:25px}.preview.show{display:block}.song{border-radius:22px;overflow:hidden;background:#fff;border:1px solid #eeebf7;box-shadow:var(--shadow)}.cover{text-align:center;padding:28px 20px 24px;background:linear-gradient(120deg,#eae7ff,#fcecf2 58%,#e5f6ef)}.disc{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:0 auto 13px;color:white;font-size:27px;background:linear-gradient(145deg,#9d91e8,#d6a9ca);box-shadow:0 8px 20px #8273c64a}.cover h2{margin:0 0 8px;font-size:25px;overflow-wrap:anywhere}.meta{font-size:13px;color:#747187}.songbody{padding:24px clamp(18px,5vw,34px) 28px}.lyrics{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;color:#555369;line-height:2;font-size:15px}.audio{width:100%;margin:0 0 20px}.share{margin-top:17px;padding:15px;border-radius:14px;background:#f7f6fc;border:1px dashed #d9d5ed}.urlrow{display:flex;gap:8px}.urlrow input{min-width:0;background:white;font-size:12px}.intro{margin-top:24px}.intro h3{font-size:16px;margin:0 0 9px}.intro p{font-size:13px;line-height:1.9;color:#666579;margin:0}.banner{display:none;background:#dff3eb;color:#316c58;padding:12px 15px;border-radius:12px;margin-bottom:14px;font-size:13px}.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#29283a;color:white;padding:11px 17px;border-radius:30px;font-size:13px;transition:.25s;z-index:9;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){body{padding:22px 12px 35px}.grid{grid-template-columns:1fr;gap:0}.actions button{width:100%}.urlrow{flex-direction:column}.urlrow button{width:100%}.panel{border-radius:18px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="eyebrow">MAKE · SHARE · LISTEN</div><h1>原创歌曲 & NFC 分享链接生成器</h1><div class="sub">上传你的原创 MP3，生成可播放的歌曲页面，再把链接写入 NFC 贴纸。</div></header>
+<div class="banner" id="banner">你正在收听一首分享歌曲。音频加载完成后，点击播放器即可播放。</div>
+<section class="panel" id="editor"><h2 class="section-title">♫ 创作歌曲信息</h2>
+<div class="grid">
+<div class="field"><label for="title">歌曲名称 *</label><input id="title" maxlength="80" placeholder="例如：写给夏天的信"></div>
+<div class="field"><label for="author">作者昵称</label><input id="author" maxlength="40" placeholder="输入你的昵称"></div>
+<div class="field"><label for="genre">选择曲风</label><select id="genre"><option>流行</option><option>民谣</option><option>古风</option><option>说唱</option><option>纯音乐</option></select></div>
+<div class="field"><label for="mp3">上传原创 MP3 音乐 *</label><input id="mp3" type="file" accept=".mp3,audio/mpeg"><div class="hint">支持 MP3，单首歌曲最大 25 MB。上传后会保存到 Netlify 云端。</div></div>
+</div>
+<div class="field"><label for="lyrics">歌词内容 *</label><textarea id="lyrics" maxlength="12000" placeholder="在这里写下你的歌词……&#10;&#10;可以分段输入，让歌词更有节奏感。"></textarea></div>
+<div class="actions"><button class="primary" id="generate">✦ 上传并生成分享页面</button><button class="secondary" id="copy" disabled>复制 NFC 链接</button></div>
+<div class="status" id="status"><span id="statusText"></span><div class="progress"><i id="progressBar"></i></div></div>
+</section>
+<section class="preview" id="preview"><h2 class="section-title" style="margin:25px 0 14px">♪ 歌曲页面</h2><article class="song"><div class="cover"><div class="disc">♫</div><h2 id="songTitle"></h2><div class="meta"><span id="songAuthor"></span> · <span id="songGenre"></span></div></div><div class="songbody"><audio class="audio" id="audio" controls preload="metadata"></audio><div class="lyrics" id="songLyrics"></div></div></article>
+<div class="share"><label for="shareUrl">歌曲分享链接 / NFC 写入网址</label><div class="urlrow"><input id="shareUrl" readonly><button class="secondary" id="copyLink">复制链接</button></div><div class="notice">把这个公开网址写入支持 URL 记录的 NFC 贴纸。访客碰触贴纸打开页面后，点击播放器即可听歌。浏览器通常不允许网页未经操作自动发声。</div></div></section>
+<section class="intro"><h3>作品介绍</h3><p>“原创歌曲 & NFC 分享链接生成器”是一款面向学生和音乐爱好者的音乐作品展示工具。创作者可以填写歌曲名称、选择曲风、输入歌词和作者昵称，并上传原创 MP3 文件。网页会将音频分块上传至 Netlify 云端存储，同时保存歌曲的基本信息，随后生成独立的分享网址。访客打开网址即可查看歌曲卡片和完整歌词，并通过网页播放器收听真实音频。分享网址还可以写入 NFC 贴纸，让他人使用支持 NFC 的手机轻触贴纸即可访问作品。本项目结合了 HTML、CSS、JavaScript、Netlify Functions 和云端对象存储技术，不仅实现了网页交互和音频播放，也展示了云端数据存储与 NFC 分享在数字作品传播中的应用。</p></section>
+</main><div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);let shareUrl="",localAudioUrl="";
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>$("toast").classList.remove("show"),2600)}
+function status(s,p){$("status").classList.add("show");$("statusText").textContent=s;if(p!==undefined)$("progressBar").style.width=p+"%"}
+function render(song){$("songTitle").textContent=song.title;$("songAuthor").textContent=song.author||"匿名创作者";$("songGenre").textContent=song.genre||"流行";$("songLyrics").textContent=song.lyrics;$("preview").classList.add("show")}
+async function copyText(s){try{await navigator.clipboard.writeText(s);toast("链接已复制，可以写入 NFC 贴纸了！")}catch(e){$("shareUrl").focus();$("shareUrl").select();toast("请手动复制已选中的链接。")}}
+$("copy").onclick=()=>shareUrl&&copyText(shareUrl);$("copyLink").onclick=()=>shareUrl&&copyText(shareUrl);
+function b64(bytes){let binary="";const step=0x8000;for(let i=0;i<bytes.length;i+=step)binary+=String.fromCharCode(...bytes.subarray(i,i+step));return btoa(binary)}
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"服务器请求失败");return data}
+async function loadAudio(id,count,mime){const parts=[];for(let i=0;i<count;i++){const r=await fetch("/api/audio?id="+encodeURIComponent(id)+"&part="+i);if(!r.ok)throw new Error("音频读取失败（分段 "+(i+1)+"）");parts.push(await r.blob());}const blob=new Blob(parts,{type:mime||"audio/mpeg"});if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(blob);$("audio").src=localAudioUrl;$("audio").load()}
+$("generate").onclick=async()=>{
+const title=$("title").value.trim(),lyrics=$("lyrics").value.trim(),file=$("mp3").files[0];
+if(!title){toast("请填写歌曲名称。");$("title").focus();return}if(!lyrics){toast("请填写歌词。");$("lyrics").focus();return}if(!file){toast("请上传 MP3 文件。");$("mp3").focus();return}
+if(!file.name.toLowerCase().endsWith(".mp3")){toast("目前只支持 MP3 格式。");return}if(file.size>25*1024*1024){toast("MP3 文件不能超过 25 MB。");return}
+const song={title,author:$("author").value.trim(),genre:$("genre").value,lyrics};const id=crypto.randomUUID();const chunkSize=1024*1024,count=Math.ceil(file.size/chunkSize);$("generate").disabled=true;$("copy").disabled=true;
+try{
+status("正在创建云端歌曲记录…",2);
+await api("/api/upload",{action:"init",id,song,fileName:file.name,size:file.size,mimeType:"audio/mpeg",chunkCount:count});
+for(let i=0;i<count;i++){const buf=await file.slice(i*chunkSize,Math.min(file.size,(i+1)*chunkSize)).arrayBuffer();await api("/api/upload",{action:"chunk",id,index:i,data:b64(new Uint8Array(buf))});status("正在上传音乐… "+Math.round((i+1)/count*90)+"%",Math.round((i+1)/count*90)+5)}
+await api("/api/upload",{action:"complete",id});status("上传完成，正在生成歌曲页面…",100);
+render(song);if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);localAudioUrl=URL.createObjectURL(file);$("audio").src=localAudioUrl;$("audio").load();
+shareUrl=location.origin+location.pathname+"#id="+id;$("shareUrl").value=shareUrl;$("copy").disabled=false;$("preview").scrollIntoView({behavior:"smooth"});toast("歌曲已上传，分享页面生成成功！");
+}catch(e){toast("生成失败："+e.message);status("上传未完成，请检查网络后重试。",0)}finally{$("generate").disabled=false}
+};
+async function loadShared(){const m=location.hash.match(/^#id=([a-f0-9-]{36})$/i);if(!m)return;const id=m[1];$("editor").style.display="none";$("banner").style.display="block";try{status("正在读取歌曲信息…",15);const r=await fetch("/api/song?id="+encodeURIComponent(id));if(!r.ok)throw new Error("找不到这首歌曲，链接可能无效。");const data=await r.json();render(data.song);shareUrl=location.href;$("shareUrl").value=shareUrl;$("copyLink").style.display="none";status("正在加载音乐…",30);await loadAudio(id,data.chunkCount,data.mimeType);$("status").classList.remove("show");$("preview").scrollIntoView({behavior:"smooth"});document.title=data.song.title+" - 歌曲分享"}catch(e){status(e.message,0);toast(e.message)}}
+if(location.hash.startsWith("#id="))loadShared();
+</script></body></html>
