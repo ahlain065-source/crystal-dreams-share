@@ -1,0 +1,12 @@
+{
+  "name": "original-song-nfc-share",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}
